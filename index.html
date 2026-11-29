@@ -2,370 +2,875 @@
 <html lang="pt">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Chameleon (with Salamanders)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b3326" />
+  <title>Jogo do Camaleão</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0b1020;
-      --panel: #131a31;
-      --muted: #9aa7c7;
-      --text: #e9eefc;
-      --accent: #6aa6ff;
-      --accent-2: #7bffb1;
-      --danger: #ff6a8b;
-      --warning: #ffd166;
-      --ok: #6aff9a;
-      --radius: 14px;
+      /* table */
+      --bg: #0e3b2c;
+      --bg-deep: #082519;
+      --on-bg: #f2fbf5;
+      --on-bg-muted: #a9cbb9;
+      /* cards */
+      --card: #fff7e6;
+      --card-2: #f6ead0;
+      --ink: #1d2a22;
+      --ink-muted: #66766b;
+      --line: #e8dbbd;
+      --line-d: #cdbb94;
+      /* colours */
+      --yellow: #ffcd3c;  --yellow-d: #c99600;
+      --green: #5cc93f;   --green-d: #2f8a1d;
+      --orange: #ff8a3d;  --orange-d: #c95a14;
+      --blue: #4a9dff;    --blue-d: #2462b8;
+      --red: #ff5a5f;     --red-d: #b8353a;
+      --radius: 22px;
+      --display: "Fredoka", ui-rounded, "Arial Rounded MT Bold", system-ui, sans-serif;
+      --body: "Nunito", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     }
-    html, body { height: 100%; }
+    * { box-sizing: border-box; }
+    html, body { min-height: 100%; }
     body {
-      margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
-      background: radial-gradient(1200px 800px at 10% 10%, #122044 0, var(--bg) 60%), var(--bg);
-      color: var(--text);
+      margin: 0;
+      font-family: var(--body);
+      color: var(--on-bg);
+      background:
+        radial-gradient(700px 500px at 15% -10%, #1d6e50 0, transparent 60%),
+        radial-gradient(600px 500px at 110% 110%, #0f553d 0, transparent 60%),
+        radial-gradient(circle at 1px 1px, rgba(255,255,255,.05) 1px, transparent 1.5px) 0 0 / 22px 22px,
+        var(--bg);
+      background-color: var(--bg);
+      background-attachment: fixed;
+      -webkit-tap-highlight-color: transparent;
     }
-    .container { max-width: 980px; margin: 0 auto; padding: 28px 16px 60px; }
-    h1 { font-size: clamp(24px, 3vw, 36px); margin: 0 0 8px; letter-spacing: 0.4px; }
-    p.sub { margin: 0 0 16px; color: var(--muted); }
-    .grid { display: grid; gap: 16px; }
-    .two { grid-template-columns: repeat(2, minmax(0,1fr)); }
-    @media (max-width: 760px) { .two { grid-template-columns: 1fr; } }
-    .card { background: linear-gradient(180deg, #151b36 0%, var(--panel) 100%); border: 1px solid #25305a; border-radius: var(--radius); padding: 16px; box-shadow: 0 6px 24px rgba(0,0,0,0.25); }
-    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-    label { font-weight: 600; font-size: 14px; }
-    input[type="number"], input[type="text"], select, textarea { background: #0f142b; color: var(--text); border: 1px solid #2a3566; border-radius: 10px; padding: 10px 12px; outline: none; width: 100%; box-sizing: border-box; }
-    input[type="number"] { max-width: 110px; }
-    textarea { min-height: 100px; resize: vertical; }
-    .btn { appearance: none; border: 1px solid #2b59ff44; background: linear-gradient(180deg, #2844a8, #203a96); color: white; padding: 10px 14px; border-radius: 12px; font-weight: 700; cursor: pointer; transition: transform .06s ease, filter .15s ease; }
-    .btn:hover { filter: brightness(1.05); }
-    .btn:active { transform: translateY(1px); }
-    .btn.ghost { background: transparent; border-color: #3a476e; color: var(--muted); }
-    .btn.warn { background: linear-gradient(180deg, #9f2f45, #7b2234); border-color: #ff6a8b55; }
-    .btn.big { padding: 20px 20px; font-size: 18px; }
-    .pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 999px; border: 1px solid #2a3566; background: #0f142b; color: var(--muted); font-size: 12px; }
-    .list { display: grid; gap: 8px; }
-    .player { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; padding: 10px; border-radius: 12px; background: #0f142b; border: 1px solid #23305f; }
-    .name { font-weight: 700; }
-    .reveal { font-variant-numeric: tabular-nums; font-size: 16px; color: var(--warning); font-weight: 700; }
-    .muted { color: var(--muted); }
-    .tag { font-size: 11px; padding: 3px 8px; border-radius: 999px; border: 1px solid #2a3566; color: #c8d2f7; background: #0b1229; }
-    .tag.cham { border-color: #28c76f66; color: #28c76f; }
-    .tag.sala { border-color: #1dd3c666; color: #1dd3c6; }
-    .tag.norm { border-color: #ffffff66; color: #f8f8f8; }
-    .spacer { height: 6px; }
-    .title-row { display:flex; align-items:center; justify-content:space-between; gap: 10px; }
-    .cat { font-weight: 900; letter-spacing: .5px; font-size: 20px; color: var(--warning); text-transform: uppercase; }
-    details summary { cursor: pointer; }
-    .small { font-size: 12px; color: var(--muted); }
+    .container { max-width: 560px; margin: 0 auto; padding: 16px 16px calc(28px + env(safe-area-inset-bottom)); }
+    .screen[hidden] { display: none !important; }
+    .screen.enter { animation: enter .28s ease-out both; }
+    @keyframes enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    .stack { display: grid; gap: 14px; }
+    h1, h2, h3, .display { font-family: var(--display); }
+    h2 { font-size: 20px; margin: 0 0 12px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+    .muted { color: var(--ink-muted); }
+    .small { font-size: 13px; }
+    .on-bg-muted { color: var(--on-bg-muted); }
 
-    /* Category selector */
-    .checks { display:grid; gap:8px; grid-template-columns: repeat(2, minmax(0,1fr)); }
-    @media (max-width:760px){ .checks { grid-template-columns: 1fr; } }
-    .checkline { display:flex; align-items:center; gap:10px; background:#0f142b; border:1px solid #23305f; padding:8px 10px; border-radius:10px; }
-    .checkline input { width:18px; height:18px; accent-color:#6aa6ff; }
-    .toolbar { display:flex; gap:8px; align-items:center; justify-content:flex-end; margin-top:8px; }
+    /* ---------- cards ---------- */
+    .card { background: var(--card); color: var(--ink); border-radius: var(--radius); padding: 18px; box-shadow: 0 6px 0 rgba(0,0,0,.22); }
+    .card .small { color: var(--ink-muted); }
+
+    /* ---------- buttons ---------- */
+    .btn {
+      appearance: none; border: 0; cursor: pointer; touch-action: manipulation;
+      font-family: var(--display); font-weight: 600; font-size: 17px; letter-spacing: .2px;
+      padding: 13px 18px; border-radius: 16px;
+      background: #fff; color: var(--ink);
+      box-shadow: 0 4px 0 var(--line-d);
+      transition: transform .06s ease, box-shadow .06s ease, filter .15s ease;
+    }
+    .btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--line-d); }
+    .btn:disabled { opacity: .4; cursor: not-allowed; }
+    .btn:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+    .btn.primary { background: var(--yellow); color: #3a2a00; box-shadow: 0 5px 0 var(--yellow-d); }
+    .btn.primary:active:not(:disabled) { box-shadow: 0 2px 0 var(--yellow-d); }
+    .btn.green { background: var(--green); color: #0d2b06; box-shadow: 0 5px 0 var(--green-d); }
+    .btn.green:active:not(:disabled) { box-shadow: 0 2px 0 var(--green-d); }
+    .btn.danger { background: var(--red); color: #fff; box-shadow: 0 5px 0 var(--red-d); }
+    .btn.danger:active:not(:disabled) { box-shadow: 0 2px 0 var(--red-d); }
+    .btn.ghost { background: transparent; color: var(--on-bg-muted); box-shadow: none; border: 2px solid rgba(255,255,255,.18); }
+    .btn.ghost:active { transform: translateY(1px); box-shadow: none; }
+    .btn.big { width: 100%; padding: 18px; font-size: 22px; border-radius: 20px; }
+    .btn.sm { padding: 8px 12px; font-size: 14px; border-radius: 12px; box-shadow: 0 3px 0 var(--line-d); }
+    .btn.round { width: 44px; height: 44px; padding: 0; border-radius: 50%; font-size: 24px; line-height: 1; display: grid; place-items: center; }
+    .link { appearance: none; background: none; border: 0; padding: 4px 6px; font: 700 13px var(--body); color: var(--green-d); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+    /* ---------- header ---------- */
+    .hero { text-align: center; padding: 8px 0 4px; }
+    .hero h1 { font-size: clamp(34px, 10vw, 46px); margin: 4px 0 0; font-weight: 700; letter-spacing: .5px; text-shadow: 0 4px 0 rgba(0,0,0,.25); }
+
+    /* ---------- players ---------- */
+    .count-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .count-row .label { font-family: var(--display); font-weight: 600; font-size: 18px; }
+    .stepper { display: flex; align-items: center; gap: 10px; }
+    .stepper .val { min-width: 36px; text-align: center; font-family: var(--display); font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .names { display: grid; gap: 8px; margin-top: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (max-width: 440px) { .names { grid-template-columns: 1fr; } }
+    .name-row { display: flex; align-items: center; gap: 8px; }
+    .name-row input { flex: 1; min-width: 0; background: #fff; color: var(--ink); border: 2px solid var(--line); border-radius: 14px; padding: 11px 12px; font: 700 16px var(--body); outline: none; }
+    .name-row input::placeholder { color: #a3aea5; font-weight: 600; }
+    .name-row input:focus { border-color: var(--green); }
+
+    .avatar { flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-family: var(--display); font-weight: 700; font-size: 17px; color: #fff; box-shadow: inset 0 -3px 0 rgba(0,0,0,.18); text-transform: uppercase; }
+
+    /* ---------- roles ---------- */
+    .roles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .role-tile { border-radius: 18px; padding: 12px 8px; text-align: center; color: #fff; display: grid; gap: 4px; justify-items: center; align-content: start; }
+    .role-tile.cham { background: var(--green-d); box-shadow: 0 4px 0 #1f5d13; }
+    .role-tile.sala { background: var(--orange); box-shadow: 0 4px 0 var(--orange-d); }
+    .role-tile .ico { font-size: 28px; line-height: 1; }
+    .role-tile .nm { font-family: var(--display); font-weight: 600; font-size: 16px; }
+    .role-tile .num { font-family: var(--display); font-weight: 700; font-size: 30px; line-height: 1.1; }
+    .role-tile .desc { font-size: 12px; opacity: .9; line-height: 1.3; }
+    .role-tile .stepper { gap: 6px; }
+    .role-tile .btn.round { width: 36px; height: 36px; font-size: 20px; box-shadow: 0 3px 0 rgba(0,0,0,.22); }
+    .auto-toggle { appearance: none; cursor: pointer; border: 2px solid rgba(255,255,255,.7); background: transparent; color: #fff; border-radius: 999px; padding: 3px 12px; font: 800 12px var(--body); letter-spacing: .5px; }
+    .auto-toggle.on { background: #fff; color: var(--orange-d); border-color: #fff; }
+    .hint { font-size: 13px; color: var(--ink-muted); margin-top: 10px; line-height: 1.4; }
+    .hint.warn { color: var(--orange-d); font-weight: 700; }
+
+    .field-label { font-family: var(--display); font-weight: 600; font-size: 16px; margin: 16px 0 8px; display: block; }
+    .seg { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; background: var(--card-2); border-radius: 14px; padding: 4px; }
+    .seg input { position: absolute; opacity: 0; pointer-events: none; }
+    .seg label { text-align: center; padding: 10px 4px; border-radius: 11px; font: 700 14px var(--body); color: var(--ink-muted); cursor: pointer; }
+    .seg input:checked + label { background: var(--green-d); color: #fff; box-shadow: 0 2px 0 #1f5d13; }
+    .seg input:focus-visible + label { outline: 3px solid var(--yellow); }
+
+    /* ---------- categories ---------- */
+    .cat-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+    .cat-head h2 { margin: 0; }
+    details.group { border-top: 2px dashed var(--line); }
+    details.group:first-of-type { border-top: 0; }
+    details.group > summary { list-style: none; cursor: pointer; padding: 12px 2px; display: flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 600; font-size: 17px; }
+    details.group > summary::-webkit-details-marker { display: none; }
+    details.group > summary .gi { font-size: 20px; width: 26px; text-align: center; }
+    details.group > summary .count { margin-left: auto; font: 800 13px var(--body); color: var(--ink-muted); background: var(--card-2); padding: 3px 9px; border-radius: 999px; }
+    details.group > summary::after { content: "▾"; color: var(--ink-muted); transition: transform .15s; }
+    details.group[open] > summary::after { transform: rotate(180deg); }
+    .group-body { padding: 0 0 14px; }
+    .group-tools { display: flex; justify-content: flex-end; gap: 4px; margin: -4px 0 6px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .cat-chip {
+      appearance: none; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; max-width: 100%;
+      border: 2px solid var(--line); background: #fff; color: var(--ink);
+      border-radius: 999px; padding: 7px 8px 7px 13px; font: 700 14px var(--body); text-align: left;
+      transition: background .12s, border-color .12s, color .12s;
+    }
+    .cat-chip .n { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: var(--card-2); color: var(--ink-muted); }
+    .cat-chip.on { background: var(--green-d); border-color: var(--green-d); color: #fff; }
+    .cat-chip.on .n { background: rgba(255,255,255,.22); color: #fff; }
+    .cat-chip:disabled { opacity: .4; cursor: not-allowed; }
+    .cat-chip:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+    .cat-tools { display: flex; justify-content: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+
+    details.rules-card > summary { list-style: none; cursor: pointer; font-family: var(--display); font-weight: 600; font-size: 18px; display: flex; align-items: center; gap: 8px; }
+    details.rules-card > summary::-webkit-details-marker { display: none; }
+    details.rules-card > summary::after { content: "▾"; margin-left: auto; color: var(--ink-muted); }
+    details.rules-card[open] > summary::after { transform: rotate(180deg); }
+    .rules { font-size: 15px; line-height: 1.55; margin: 12px 0 0; padding-left: 20px; }
+    .rules li + li { margin-top: 6px; }
+
+    .playbar { position: sticky; bottom: 0; margin: 0 -16px calc(-28px - env(safe-area-inset-bottom)); padding: 26px 16px calc(14px + env(safe-area-inset-bottom)); background: linear-gradient(to bottom, rgba(8,37,25,0) 0, var(--bg-deep) 22px); z-index: 5; }
+    .playbar .summary { text-align: center; color: var(--on-bg-muted); font-weight: 700; font-size: 13px; margin-bottom: 8px; }
+
+    /* ---------- pass-the-phone screens ---------- */
+    .full { min-height: calc(100dvh - 44px); display: flex; flex-direction: column; justify-content: center; gap: 20px; text-align: center; }
+    .dots { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; }
+    .dots span { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,.18); }
+    .dots span.done { background: var(--green); }
+    .dots span.now { background: var(--yellow); transform: scale(1.3); }
+    .kicker { color: var(--on-bg-muted); font-weight: 800; font-size: 14px; text-transform: uppercase; letter-spacing: 2px; }
+    .huge-name { font-family: var(--display); font-weight: 700; font-size: clamp(40px, 13vw, 64px); line-height: 1.05; overflow-wrap: anywhere; text-shadow: 0 4px 0 rgba(0,0,0,.25); }
+    .avatar.xl { width: 112px; height: 112px; font-size: 52px; margin: 0 auto; box-shadow: inset 0 -8px 0 rgba(0,0,0,.18), 0 6px 0 rgba(0,0,0,.25); animation: pop .35s ease-out both; }
+    @keyframes pop { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+    .center-link { align-self: center; }
+
+    .secret-card { background: var(--card); color: var(--ink); border-radius: 28px; padding: 26px 20px 30px; box-shadow: 0 8px 0 rgba(0,0,0,.25); animation: flip .4s ease-out both; transform-origin: center; }
+    @keyframes flip { from { transform: perspective(800px) rotateY(80deg); opacity: 0; } to { transform: none; opacity: 1; } }
+    .cat-pill { display: inline-block; background: var(--card-2); color: var(--ink-muted); border-radius: 999px; padding: 6px 14px; font: 800 13px var(--body); text-transform: uppercase; letter-spacing: 1px; }
+    .cat-pill b { color: var(--ink); }
+    .secret-word { font-family: var(--display); font-weight: 700; font-size: clamp(36px, 11vw, 56px); line-height: 1.1; margin: 22px 0 12px; overflow-wrap: anywhere; }
+    .secret-tip { color: var(--ink-muted); font-size: 15px; font-weight: 700; }
+
+    /* ---------- discussion ---------- */
+    .starter { display: flex; align-items: center; gap: 14px; }
+    .starter .avatar { width: 58px; height: 58px; font-size: 26px; }
+    .starter .who { min-width: 0; text-align: left; }
+    .starter .who .k { font-size: 13px; font-weight: 800; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 1px; }
+    .starter .who .v { font-family: var(--display); font-weight: 700; font-size: 28px; line-height: 1.1; overflow-wrap: anywhere; }
+    .section-title { font-family: var(--display); font-weight: 600; font-size: 20px; margin: 8px 2px 0; }
+    .section-sub { margin: 0 2px; color: var(--on-bg-muted); font-size: 14px; line-height: 1.4; }
+    .plist { display: grid; gap: 10px; }
+    .prow { display: flex; align-items: center; gap: 12px; background: var(--card); color: var(--ink); border-radius: 18px; padding: 12px; box-shadow: 0 4px 0 rgba(0,0,0,.2); border-left: 6px solid transparent; }
+    .prow.r-cham { border-left-color: var(--green); }
+    .prow.r-sala { border-left-color: var(--orange); }
+    .prow.r-norm { border-left-color: var(--blue); }
+    .prow .info { flex: 1; min-width: 0; display: grid; gap: 3px; }
+    .prow .top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+    .prow .pn { font-family: var(--display); font-weight: 600; font-size: 18px; overflow-wrap: anywhere; }
+    .prow .pw { font-weight: 800; font-size: 15px; overflow-wrap: anywhere; }
+    .prow .pw.hid { color: #b9c2ba; letter-spacing: 3px; }
+    .prow .acts { display: grid; gap: 7px; flex: none; }
+    .prow .acts .btn { min-width: 128px; }
+    .prow .acts .btn[aria-pressed="true"] { background: var(--card-2); box-shadow: 0 1px 0 var(--line-d); transform: translateY(2px); }
+    .role-tag { font: 800 12px var(--body); padding: 3px 10px; border-radius: 999px; color: #fff; white-space: nowrap; }
+    .role-tag.cham { background: var(--green-d); }
+    .role-tag.sala { background: var(--orange); }
+    .role-tag.norm { background: var(--blue); }
+    .role-tag[hidden] { display: none; }
+
+    /* ---------- reveal ---------- */
+    .reveal-hero { text-align: center; background: var(--green-d); color: #fff; border-radius: 28px; padding: 22px 18px 24px; box-shadow: 0 8px 0 #1f5d13; animation: pop .4s ease-out both; }
+    .reveal-hero .k { font-weight: 800; text-transform: uppercase; letter-spacing: 2px; font-size: 13px; opacity: .85; }
+    .reveal-hero .lizard { font-size: 64px; line-height: 1; margin: 10px 0 4px; display: inline-block; animation: wiggle 1.2s ease-in-out .3s 2; }
+    @keyframes wiggle { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-14deg) scale(1.1); } 75% { transform: rotate(14deg) scale(1.1); } }
+    .reveal-hero .nm { font-family: var(--display); font-weight: 700; font-size: clamp(34px, 11vw, 52px); line-height: 1.05; overflow-wrap: anywhere; text-shadow: 0 4px 0 rgba(0,0,0,.2); }
+    .words { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .word-box { border-radius: 18px; padding: 14px; text-align: center; background: var(--card); color: var(--ink); box-shadow: 0 4px 0 rgba(0,0,0,.2); }
+    .word-box .k { font: 800 12px var(--body); text-transform: uppercase; letter-spacing: 1px; color: var(--ink-muted); }
+    .word-box .v { font-family: var(--display); font-weight: 700; font-size: 22px; margin-top: 4px; overflow-wrap: anywhere; }
+    .word-box.real { border-top: 6px solid var(--blue); }
+    .word-box.sala { border-top: 6px solid var(--orange); }
+    .word-box.full-w { grid-column: 1 / -1; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="title-row">
-      <h1>🦎 Jogo do Camaleão 🦎</h1>
-    </div>
 
-    <div class="grid two">
-      <section class="card" aria-labelledby="players-h">
-        <h2 id="players-h">Jogadores</h2>
-        <div class="row" style="justify-content:space-between">
-          <label for="numPlayers">Quantos jogadores?</label>
-          <div class="row" style="margin-left:auto">
-            <button id="btnPMinus" class="btn ghost" type="button" aria-label="decrease players">−</button>
-            <span id="numPlayersDisplay">5</span>
-            <button id="btnPPlus" class="btn ghost" type="button" aria-label="increase players">+</button>
+    <!-- ============ SETUP ============ -->
+    <section id="scrSetup" class="screen stack">
+      <header class="hero">
+        <h1>Camaleão 🦎</h1>
+      </header>
+
+      <div class="card">
+        <div class="count-row">
+          <span class="label">👥 Jogadores</span>
+          <div class="stepper">
+            <button id="btnPMinus" class="btn round" type="button" aria-label="Menos jogadores">−</button>
+            <span id="numPlayers" class="val">5</span>
+            <button id="btnPPlus" class="btn round" type="button" aria-label="Mais jogadores">+</button>
           </div>
         </div>
-        <div class="spacer"></div>
-        <div class="row" style="justify-content:space-between">
-          <label for="numSalamanders">Quantas salamandras?</label>
-          <div class="row" style="margin-left:auto">
-            <button id="btnSMinus" class="btn ghost" type="button" aria-label="decrease salamanders">−</button>
-            <span id="numSalamandersDisplay">1</span>
-            <button id="btnSPlus" class="btn ghost" type="button" aria-label="increase salamanders">+</button>
+        <div id="names" class="names"></div>
+      </div>
+
+      <div class="card">
+        <h2>🎭 Papéis</h2>
+        <div class="roles">
+          <div class="role-tile cham">
+            <div class="ico" aria-hidden="true">🦎</div>
+            <div class="nm">Camaleão</div>
+            <div class="num">1</div>
+            <div class="desc">Não recebe palavra</div>
+          </div>
+          <div class="role-tile sala">
+            <div class="ico" aria-hidden="true">🔥</div>
+            <div class="nm">Salamandras</div>
+            <div class="stepper">
+              <button id="btnSMinus" class="btn round" type="button" aria-label="Menos salamandras">−</button>
+              <span id="numSala" class="num">1</span>
+              <button id="btnSPlus" class="btn round" type="button" aria-label="Mais salamandras">+</button>
+            </div>
+            <button id="btnSAuto" class="auto-toggle" type="button" aria-pressed="true">AUTO</button>
           </div>
         </div>
-        <div class="spacer"></div>
-        <div id="names" class="list" aria-live="polite"></div>
-        <div class="spacer"></div>
-      </section>
+        <div id="salaHint" class="hint"></div>
 
-      <section class="card" aria-labelledby="round-h">
-        <h2 id="round-h">Jogo</h2>
-        <div class="row" style="justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px;">
-          <div>
-            <div class="pill">Categoria <strong id="categoryLabel" class="cat" style="margin-left:8px;">—</strong></div>
-            <div class="small" id="wordCountInfo"></div>
-          </div>
-          <div class="row">
-            <button id="btnDeal" class="btn big">Jogar!</button>
-          </div>
+        <span class="field-label">Dificuldade para o camaleão</span>
+        <div class="seg" role="radiogroup" aria-label="Dificuldade para o camaleão">
+          <input type="radio" name="chamCat" id="cc_always" value="always"><label for="cc_always">😌 Mais fácil</label>
+          <input type="radio" name="chamCat" id="cc_never" value="never"><label for="cc_never">😈 Mais difícil</label>
         </div>
-        <div class="spacer"></div>
+        <div id="chamCatHint" class="hint"></div>
+      </div>
 
-        <details id="catPanel">
-          <summary><strong>Selecionar categorias</strong> <span class="small" id="catSelInfo"></span></summary>
-          <div class="spacer"></div>
-          <div id="categorySelector" class="checks" aria-live="polite"></div>
-          <div class="toolbar">
-            <button id="btnAllCats" class="btn ghost" type="button">Selecionar todas</button>
-            <button id="btnNoCats" class="btn ghost" type="button">Limpar</button>
-          </div>
-        </details>
+      <div class="card">
+        <div class="cat-head">
+          <h2>🗂️ Categorias</h2>
+          <span id="catSelInfo" class="small"></span>
+        </div>
+        <div style="height:6px"></div>
+        <div id="categoryGroups"></div>
+        <div class="cat-tools">
+          <button id="btnDefCats" class="btn sm" type="button">Predefinidas</button>
+          <button id="btnAllCats" class="btn sm" type="button">Todas</button>
+          <button id="btnNoCats" class="btn sm" type="button">Nenhuma</button>
+        </div>
+      </div>
 
-        <div class="spacer"></div>
-        <div id="playersList" class="list" aria-live="polite"></div>
-      </section>
-    </div>
+      <details class="card rules-card">
+        <summary>📖 Como se joga</summary>
+        <ol class="rules">
+          <li>Passem o telemóvel à vez. Cada pessoa vê a sua palavra em segredo.</li>
+          <li>O <strong>camaleão</strong> não recebe palavra. As <strong>salamandras</strong> recebem uma palavra diferente da mesma categoria, e não sabem que são salamandras.</li>
+          <li>À vez, cada um diz uma pista curta sobre a sua palavra, sem a revelar.</li>
+          <li>Discutam e votem em quem acham que é o camaleão. Revelem o papel de quem foi votado.</li>
+        </ol>
+      </details>
+
+      <div class="playbar">
+        <div class="summary" id="playSummary"></div>
+        <button id="btnStart" class="btn big primary" type="button">Jogar! ▶</button>
+      </div>
+    </section>
+
+    <!-- ============ HANDOFF ============ -->
+    <section id="scrHandoff" class="screen full" hidden>
+      <div class="dots" id="handoffDots" aria-label="Progresso"></div>
+      <div id="handoffAvatar"></div>
+      <div>
+        <div class="kicker">Passa o telemóvel a</div>
+        <div class="huge-name" id="handoffName"></div>
+      </div>
+      <button id="btnShowSecret" class="btn big primary" type="button">Sou eu! Mostrar 👀</button>
+      <button id="btnAbort1" class="btn ghost sm center-link" type="button">Cancelar ronda</button>
+    </section>
+
+    <!-- ============ SECRET ============ -->
+    <section id="scrSecret" class="screen full" hidden>
+      <div class="secret-card" id="secretCard">
+        <div class="cat-pill" id="secretCat"></div>
+        <div class="secret-word" id="secretWord"></div>
+        <div class="secret-tip" id="secretTip"></div>
+      </div>
+      <button id="btnHideSecret" class="btn big primary" type="button">Esconder e passar</button>
+    </section>
+
+    <!-- ============ DISCUSSION ============ -->
+    <section id="scrDiscuss" class="screen stack" hidden>
+      <div class="card starter">
+        <div id="starterAvatar"></div>
+        <div class="who">
+          <div class="k">🎤 Começa</div>
+          <div class="v" id="starterName"></div>
+        </div>
+      </div>
+      <div class="card" style="text-align:center">
+        <div class="cat-pill" id="discussCat"></div>
+        <p class="small" style="margin:12px 0 0; font-size:14px">Cada um dá uma pista, à vez, a partir de quem começa. Depois discutam e votem em voz alta.</p>
+      </div>
+
+      <div class="section-title">Jogadores</div>
+      <p class="section-sub">Esqueceste a palavra? Vê-a outra vez, sem que os outros espreitem. Votaram em alguém? Revelem só o papel dessa pessoa.</p>
+      <div id="discussPlayers" class="plist"></div>
+
+      <div style="height:4px"></div>
+      <button id="btnReveal" class="btn big danger" type="button">Revelar tudo</button>
+      <button id="btnAbort2" class="btn ghost sm" type="button" style="justify-self:center">Cancelar ronda</button>
+    </section>
+
+    <!-- ============ REVEAL ============ -->
+    <section id="scrReveal" class="screen stack" hidden>
+      <div class="reveal-hero">
+        <div class="k">O camaleão era</div>
+        <div class="lizard" aria-hidden="true">🦎</div>
+        <div class="nm" id="revChameleon"></div>
+      </div>
+      <div class="words">
+        <div class="word-box full-w"><div class="k">Categoria</div><div class="v" id="revCat"></div></div>
+        <div class="word-box real" id="revWordBox"><div class="k">Palavra</div><div class="v" id="revWord"></div></div>
+        <div class="word-box sala" id="revSalaBox"><div class="k">Salamandras</div><div class="v" id="revSalaWord"></div></div>
+      </div>
+      <div class="section-title">Jogadores</div>
+      <div id="revPlayers" class="plist"></div>
+      <div style="height:4px"></div>
+      <button id="btnNextRound" class="btn big primary" type="button">Nova ronda 🔄</button>
+      <button id="btnToSetup" class="btn ghost" type="button">⚙️ Definições</button>
+    </section>
+
   </div>
 
   <script>
     // ------------------------------
-    // Categories (loaded from categories.json in the same folder)
+    // Constants
     // ------------------------------
-    let WORDLIST = {};
+    const MIN_PLAYERS = 3;
+    const MAX_PLAYERS = 16;
+    const GROUP_ORDER = ['Geral', 'Cultura Portuguesa', 'Cultura Pop', 'Desafio'];
+    const GROUP_ICON = { 'Geral': '🌍', 'Cultura Portuguesa': '🇵🇹', 'Cultura Pop': '🎬', 'Desafio': '🧠' };
+    const AVATAR_COLORS = ['#4a9dff', '#ff8a3d', '#a66bff', '#ff5a8a', '#1fb6a6', '#e0b100', '#ff5a5f', '#5cc93f', '#3f6bff', '#d86bd0', '#00a2d6', '#c97a2b'];
+    const STORAGE_KEY = 'chameleon.v2';
+    const RECENT_LIMIT = 30;                 // avoid repeating a recently used word
 
-    async function loadCategories(){
-      try{
-        const url = new URL('./categories.json', window.location.href).toString();
-        const res = await fetch(url, { cache: 'no-store' });
-        if(!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-        if(!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Invalid JSON format');
-        WORDLIST = data;
-      } catch(err){
-        alert('Falha ao carregar categories.json. Garanta que o ficheiro existe e é JSON válido. Detalhes: ' + err.message);
-        WORDLIST = {};
-      }
-    }
-
-    // ------------------------------
-    // State
-    // ------------------------------
-    let players = []; // { name, role, word, revealedWord, revealedRole }
-    let category = null;
-    let trueWord = null;
-    let wrongWord = null;
-    let currentPlayers = 5;
-    let currentSalamanders = 1;
-    let selectedCats = new Set();
+    const recommendedSala = (n) => Math.max(0, Math.floor((n - 2) / 3));
+    const maxSala = (n) => Math.max(0, Math.floor((n - 2) / 2));
 
     // ------------------------------
     // Helpers
     // ------------------------------
-    function $(sel, root=document){ return root.querySelector(sel); }
-    function el(tag, cls, text){ const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
-    const rand = (n)=> Math.floor(Math.random()*n);
-    const choice = (arr)=> arr[rand(arr.length)];
+    function $(sel, root = document) { return root.querySelector(sel); }
+    function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+    const rand = (n) => Math.floor(Math.random() * n);
+    const choice = (arr) => arr[rand(arr.length)];
+    function shuffleInPlace(arr) { for (let i = arr.length - 1; i > 0; i--) { const j = rand(i + 1); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; }
 
-    function renderCounts(){
-      const pd=$('#numPlayersDisplay'); if(pd) pd.textContent = String(currentPlayers);
-      const sd=$('#numSalamandersDisplay'); if(sd) sd.textContent = String(currentSalamanders);
+    function avatar(name, index, cls = '') {
+      const a = el('div', 'avatar ' + cls);
+      a.style.background = AVATAR_COLORS[index % AVATAR_COLORS.length];
+      a.textContent = (Array.from(name.trim())[0] || String(index + 1));
+      a.setAttribute('aria-hidden', 'true');
+      return a;
     }
 
-    function clampCounts(){
-      currentPlayers = Math.max(2, Math.min(16, currentPlayers));
-      currentSalamanders = Math.max(0, Math.min(currentPlayers-1, currentSalamanders));
-      renderCounts();
-    }
+    // ------------------------------
+    // Categories (loaded from categories.json)
+    // ------------------------------
+    let CATS = [];                           // [{ name, group, isDefault, words, enabled }]
 
-    function updateNameInputs(){
-      clampCounts();
-      const num = currentPlayers;
-      const namesDiv = $('#names');
-      namesDiv.innerHTML = '';
-      for(let i=0;i<num;i++){
-        const wrap = el('div','row');
-        const lab = el('label'); lab.setAttribute('for','name_'+i); lab.textContent = `Jogador ${i+1}`;
-        const inp = el('input'); inp.type='text'; inp.id='name_'+i; inp.placeholder = `nome ${i+1}`;
-        inp.value = players[i]?.name || '';
-        wrap.append(lab, inp);
-        namesDiv.append(wrap);
+    function normalizeCategories(data) {
+      let list = [];
+      if (data && Array.isArray(data.categories)) {
+        list = data.categories.map(c => ({ name: String(c?.name ?? '').trim(), group: String(c?.group || 'Geral'), isDefault: c?.default !== false, words: c?.words }));
+      } else if (data && typeof data === 'object' && !Array.isArray(data)) {
+        // legacy format: { "_defaults": [...], "Categoria": [...] }
+        const defs = Array.isArray(data._defaults) ? data._defaults : null;
+        list = Object.keys(data).filter(k => !k.startsWith('_')).map(k => ({ name: k, group: 'Geral', isDefault: defs ? defs.includes(k) : true, words: data[k] }));
+      } else {
+        throw new Error('Formato inválido');
       }
-      players = Array.from({length:num}, (_,i)=> ({ name: $('#name_'+i)?.value?.trim() || '', role: 'Normal', word: null, revealedWord: false, revealedRole: false }));
-      renderPlayers();
-    }
-
-    function readNames(){ players.forEach((p,i)=>{ const v = $('#name_'+i)?.value?.trim(); if(v) p.name = v; }); }
-    function shuffleInPlace(arr){ for(let i=arr.length-1;i>0;i--){ const j=rand(i+1); [arr[i],arr[j]]=[arr[j],arr[i]]; } return arr; }
-
-    function renderPlayers(){
-      const list = $('#playersList');
-      list.innerHTML = '';
-      players.forEach((p)=>{
-        const row = el('div','player');
-        const left = el('div');
-        const nm = el('div','name', p.name);
-        const roleTag = el('span','tag ' + (p.role==='Camaleão'?'cham':(p.role==='Salamandra'?'sala':'norm')), p.role);
-        roleTag.style.display = p.revealedRole ? 'inline-block' : 'none';
-        const revealText = el('div','reveal', p.revealedWord ? (p.word||'') : '————');
-        left.append(nm, roleTag, el('div',null,''), revealText);
-
-        const btnWrap = el('div','btns');
-        const btnWord = el('button','btn');
-        btnWord.textContent = p.revealedWord ? 'Esconder palavra' : 'Revelar palavra';
-        btnWord.addEventListener('click', ()=>{
-          p.revealedWord = !p.revealedWord;
-          revealText.textContent = p.revealedWord ? (p.word||'') : '————';
-          btnWord.textContent = p.revealedWord ? 'Esconder palavra' : 'Revelar palavra';
-        });
-
-        const btnRole = el('button','btn ghost');
-        btnRole.textContent = p.revealedRole ? 'Esconder papel' : 'Revelar papel';
-        btnRole.addEventListener('click', ()=>{
-          p.revealedRole = !p.revealedRole;
-          roleTag.style.display = p.revealedRole ? 'inline-block' : 'none';
-          btnRole.textContent = p.revealedRole ? 'Esconder papel' : 'Revelar papel';
-        });
-
-        btnWrap.append(btnWord, btnRole);
-        row.append(left, btnWrap);
-        list.append(row);
+      const seen = new Set();
+      return list.filter(c => c.name && !seen.has(c.name) && seen.add(c.name)).map(c => {
+        const words = Array.from(new Set((Array.isArray(c.words) ? c.words : []).map(w => String(w).trim()).filter(Boolean)));
+        return { ...c, words, enabled: words.length >= 2 };
       });
-
-      $('#categoryLabel').textContent = category || '—';
-      const words = category ? WORDLIST[category] : null;
-      $('#wordCountInfo').textContent = words ? `${words.length} palavras nesta categoria` : '';
     }
 
-    // ------------------------------
-    // Category Selection
-    // ------------------------------
-    function saveSelectedCats(){
-      try{ localStorage.setItem('selectedCats', JSON.stringify(Array.from(selectedCats))); }catch{}
-    }
-
-    function loadSelectedCats(){
-      try{
-        const raw = localStorage.getItem('selectedCats');
-        const saved = raw ? JSON.parse(raw) : null;
-
-        const validCats = Object.keys(WORDLIST).filter(k => !k.startsWith('_'));
-
-        if (Array.isArray(saved) && saved.length){
-          selectedCats = new Set(saved.filter(c => validCats.includes(c)));
-        } else {
-          const defs = Array.isArray(WORDLIST._defaults) ? WORDLIST._defaults : [];
-          selectedCats = new Set(defs.filter(c => validCats.includes(c)));
-        }
-      }catch{
-        selectedCats = new Set();
+    async function loadCategories() {
+      try {
+        const url = new URL('./categories.json', window.location.href).toString();
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        CATS = normalizeCategories(await res.json());
+      } catch (err) {
+        alert('Falha ao carregar categories.json. Garante que o ficheiro existe, é JSON válido e que a página está a ser servida por um servidor (não file://). Detalhes: ' + err.message);
+        CATS = [];
       }
     }
 
-    function renderCategorySelector(){
-      const holder = $('#categorySelector');
+    const groupsInOrder = () => {
+      const present = Array.from(new Set(CATS.map(c => c.group)));
+      return [...GROUP_ORDER.filter(g => present.includes(g)), ...present.filter(g => !GROUP_ORDER.includes(g))];
+    };
+
+    // ------------------------------
+    // Settings (persisted)
+    // ------------------------------
+    const settings = {
+      numPlayers: 5,
+      names: [],
+      salaAuto: true,
+      salaManual: 1,
+      chamCat: 'always',                     // 'always' (easier: sees the category) | 'never' (harder)
+      selected: null,                        // array of category names, null = defaults
+      known: [],                             // categories seen before, so new default ones get auto-selected
+    };
+    let selectedCats = new Set();
+
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) Object.assign(settings, JSON.parse(raw));
+        else {
+          const legacy = JSON.parse(localStorage.getItem('selectedCats') || 'null');
+          if (Array.isArray(legacy) && legacy.length) settings.selected = legacy;
+        }
+      } catch {}
+      settings.numPlayers = Math.max(MIN_PLAYERS, Math.min(MAX_PLAYERS, Number(settings.numPlayers) || 5));
+      if (!Array.isArray(settings.names)) settings.names = [];
+      if (settings.chamCat !== 'never') settings.chamCat = 'always'; // also migrates the old 'big' option
+
+      const valid = CATS.filter(c => c.enabled);
+      if (Array.isArray(settings.selected)) {
+        const known = new Set(Array.isArray(settings.known) ? settings.known : []);
+        selectedCats = new Set(settings.selected.filter(n => valid.some(c => c.name === n)));
+        valid.filter(c => c.isDefault && !known.has(c.name)).forEach(c => selectedCats.add(c.name));
+      } else {
+        selectedCats = new Set(valid.filter(c => c.isDefault).map(c => c.name));
+      }
+      settings.known = CATS.map(c => c.name);
+    }
+
+    function saveSettings() {
+      settings.selected = Array.from(selectedCats);
+      settings.known = CATS.map(c => c.name);
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(settings)); } catch {}
+    }
+
+    function currentSala() {
+      const n = settings.numPlayers;
+      const v = settings.salaAuto ? recommendedSala(n) : settings.salaManual;
+      return Math.max(0, Math.min(maxSala(n), v));
+    }
+
+    // ------------------------------
+    // Setup rendering
+    // ------------------------------
+    function renderPlayersCard() {
+      const n = settings.numPlayers;
+      $('#numPlayers').textContent = String(n);
+      $('#btnPMinus').disabled = n <= MIN_PLAYERS;
+      $('#btnPPlus').disabled = n >= MAX_PLAYERS;
+
+      const holder = $('#names');
+      // keep focus/values by only adding/removing rows
+      while (holder.children.length > n) holder.lastElementChild.remove();
+      for (let i = holder.children.length; i < n; i++) {
+        const row = el('div', 'name-row');
+        const inp = el('input');
+        inp.type = 'text';
+        inp.placeholder = `Jogador ${i + 1}`;
+        inp.setAttribute('aria-label', `Nome do jogador ${i + 1}`);
+        inp.maxLength = 24;
+        inp.autocomplete = 'off';
+        inp.value = settings.names[i] || '';
+        const av = avatar(inp.value || String(i + 1), i);
+        inp.addEventListener('input', () => {
+          settings.names[i] = inp.value.trim();
+          av.textContent = Array.from(inp.value.trim())[0] || String(i + 1);
+          saveSettings();
+        });
+        row.append(av, inp);
+        holder.append(row);
+      }
+      renderPlaySummary();
+    }
+
+    function renderRolesCard() {
+      const n = settings.numPlayers;
+      const s = currentSala();
+      const rec = recommendedSala(n);
+      const max = maxSala(n);
+      $('#numSala').textContent = String(s);
+      $('#btnSMinus').disabled = s <= 0;
+      $('#btnSPlus').disabled = s >= max;
+      const auto = $('#btnSAuto');
+      auto.classList.toggle('on', settings.salaAuto);
+      auto.setAttribute('aria-pressed', String(settings.salaAuto));
+
+      const hint = $('#salaHint');
+      const normals = n - 1 - s;
+      const base = `Máximo: ${max}. Ficam ${normals} ${normals === 1 ? 'jogador normal' : 'jogadores normais'}.`;
+      hint.classList.toggle('warn', s > rec);
+      hint.textContent = s > rec ? `Acima do recomendado (${rec}). ${base}` : `Recomendado para ${n} jogadores: ${rec}. ${base}`;
+
+      document.querySelectorAll('input[name="chamCat"]').forEach(r => { r.checked = r.value === settings.chamCat; });
+      $('#chamCatHint').textContent = {
+        always: 'O camaleão vê a categoria, só não sabe a palavra.',
+        never: 'O camaleão não vê a categoria. Tem de a adivinhar pelas pistas.',
+      }[settings.chamCat];
+      renderPlaySummary();
+    }
+
+    function renderCategories() {
+      const holder = $('#categoryGroups');
+      const openGroups = new Set(Array.from(holder.querySelectorAll('details[open]')).map(d => d.dataset.group));
       holder.innerHTML = '';
 
-      const cats = Object.keys(WORDLIST).filter(k => !k.startsWith('_'));
+      if (!CATS.length) { holder.append(el('div', 'small', 'Sem categorias carregadas.')); updateCatSelInfo(); return; }
 
-      cats.forEach((c)=>{
-        const line = el('label','checkline');
-        const cb = el('input'); cb.type='checkbox'; cb.checked = selectedCats.has(c);
-        cb.addEventListener('change', ()=>{
-          if(cb.checked) selectedCats.add(c); else selectedCats.delete(c);
-          updateCatSelInfo();
-          saveSelectedCats();
+      groupsInOrder().forEach(group => {
+        const cats = CATS.filter(c => c.group === group);
+        const det = el('details', 'group');
+        det.dataset.group = group;
+        if (openGroups.has(group)) det.open = true;
+
+        const sum = el('summary');
+        const selCount = cats.filter(c => selectedCats.has(c.name)).length;
+        sum.append(el('span', 'gi', GROUP_ICON[group] || '📁'), el('span', null, group), el('span', 'count', `${selCount}/${cats.filter(c => c.enabled).length}`));
+        det.append(sum);
+
+        const body = el('div', 'group-body');
+        const tools = el('div', 'group-tools');
+        const bAll = el('button', 'link', 'Todas'); bAll.type = 'button';
+        const bNone = el('button', 'link', 'Nenhuma'); bNone.type = 'button';
+        bAll.addEventListener('click', () => { cats.filter(c => c.enabled).forEach(c => selectedCats.add(c.name)); afterCatChange(); });
+        bNone.addEventListener('click', () => { cats.forEach(c => selectedCats.delete(c.name)); afterCatChange(); });
+        tools.append(bAll, bNone);
+        body.append(tools);
+
+        const chips = el('div', 'chips');
+        cats.forEach(c => {
+          const on = selectedCats.has(c.name);
+          const chip = el('button', 'cat-chip' + (on ? ' on' : ''));
+          chip.type = 'button';
+          chip.disabled = !c.enabled;
+          chip.setAttribute('aria-pressed', String(on));
+          const n = el('span', 'n', String(c.words.length));
+          chip.append(el('span', null, c.name), n);
+          if (!c.enabled) chip.title = 'Precisa de pelo menos 2 palavras';
+          chip.addEventListener('click', () => { if (selectedCats.has(c.name)) selectedCats.delete(c.name); else selectedCats.add(c.name); afterCatChange(); });
+          chips.append(chip);
         });
-        const span = el('span', null, `${c} `);
-        const count = WORDLIST[c]?.length ?? 0;
-        const small = el('span','small', `(${count})`);
-        line.append(cb, span, small);
-        holder.append(line);
+        body.append(chips);
+        det.append(body);
+        holder.append(det);
       });
-
       updateCatSelInfo();
     }
 
-    function updateCatSelInfo(){
-      const total = Object.keys(WORDLIST).filter(k => !k.startsWith('_')).length;
-      const sel = Array.from(selectedCats).filter(k => !k.startsWith('_')).length;
-      $('#catSelInfo').textContent = `— ${sel}/${total} selecionadas`;
+    function updateCatSelInfo() {
+      const total = CATS.filter(c => c.enabled).length;
+      $('#catSelInfo').textContent = `${selectedCats.size}/${total} selecionadas`;
+      $('#btnStart').disabled = selectedCats.size === 0;
+      renderPlaySummary();
     }
 
-    function selectAllCats(){
-      const defs = Array.isArray(WORDLIST._defaults) ? WORDLIST._defaults : [];
-      const validCats = Object.keys(WORDLIST).filter(k => !k.startsWith('_'));
-      selectedCats = new Set(defs.filter(c => validCats.includes(c)));
-      renderCategorySelector();
-      saveSelectedCats();
+    function renderPlaySummary() {
+      const s = currentSala();
+      const parts = [`${settings.numPlayers} jogadores`, `1 camaleão`, `${s} ${s === 1 ? 'salamandra' : 'salamandras'}`, `${selectedCats.size} categorias`];
+      $('#playSummary').textContent = selectedCats.size ? parts.join(' · ') : 'Escolhe pelo menos uma categoria';
     }
 
-    function clearAllCats(){
-      selectedCats.clear();
-      renderCategorySelector();
-      saveSelectedCats();
-    }
+    function afterCatChange() { saveSettings(); renderCategories(); }
+
+    function renderSetup() { renderPlayersCard(); renderRolesCard(); renderCategories(); }
 
     // ------------------------------
-    // Game Logic
+    // Screens
     // ------------------------------
-    function pickCategoryAndWords(){
-      const cats = Array.from(selectedCats);
-      if(cats.length===0){ alert('Nenhuma categoria selecionada. Selecione pelo menos uma.'); return; }
-      category = choice(cats);
-      const words = WORDLIST[category];
-      if(!Array.isArray(words) || words.length < 2){ alert(`A categoria "${category}" precisa de pelo menos 2 palavras.`); return; }
-      trueWord = choice(words);
-      do { wrongWord = choice(words); } while (wrongWord === trueWord);
-    }
-
-    function dealRound(){
-      readNames();
-      pickCategoryAndWords();
-      if(!category || !trueWord) return;
-
-      // reset
-      players.forEach(p=>{ p.role='Normal'; p.word=null; p.revealedWord=false; p.revealedRole=false; });
-
-      // assign roles
-      const chamIndex = rand(players.length);
-      players[chamIndex].role = 'Camaleão';
-
-      let numSala = Math.max(0, Math.min(players.length-1, currentSalamanders));
-
-      const indexes = players.map((_,i)=>i).filter(i=>i!==chamIndex);
-      shuffleInPlace(indexes);
-      const salaIndexes = indexes.slice(0, numSala);
-      salaIndexes.forEach(i=> players[i].role = 'Salamandra');
-
-      // assign words
-      players.forEach((p)=>{
-        if(p.role==='Camaleão'){ p.word = 'És o camaleão!'; }
-        else if(p.role==='Salamandra'){ p.word = wrongWord; }
-        else { p.word = trueWord; }
+    function show(id) {
+      document.querySelectorAll('.screen').forEach(s => {
+        const on = s.id === id;
+        s.hidden = !on;
+        if (on) { s.classList.remove('enter'); void s.offsetWidth; s.classList.add('enter'); }
       });
+      window.scrollTo(0, 0);
+      resetAbortButtons();
+    }
 
-      renderPlayers();
+    let wakeLock = null;
+    async function keepAwake(on) {
+      try {
+        if (on && 'wakeLock' in navigator && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); }
+        if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
+      } catch {}
+    }
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && round && round.active) keepAwake(true); });
+
+    // ------------------------------
+    // Game logic
+    // ------------------------------
+    let round = null;                        // { cat, trueWord, wrongWord, showCatToCham, players: [{name, role, word, ...}], idx, starter, active }
+    let lastCategory = null;
+    const recentWords = [];
+
+    function playerNames() {
+      return Array.from({ length: settings.numPlayers }, (_, i) => (settings.names[i] || '').trim() || `Jogador ${i + 1}`);
+    }
+
+    function pickCategoryAndWords() {
+      const cats = CATS.filter(c => c.enabled && selectedCats.has(c.name));
+      if (!cats.length) return null;
+      const pool = cats.length > 1 ? cats.filter(c => c.name !== lastCategory) : cats;
+      const cat = choice(pool);
+      const key = (w) => cat.name + '|' + w;
+      const fresh = cat.words.filter(w => !recentWords.includes(key(w)));
+      const trueWord = choice(fresh.length ? fresh : cat.words);
+      const wrongWord = choice(cat.words.filter(w => w !== trueWord));
+      lastCategory = cat.name;
+      recentWords.push(key(trueWord));
+      while (recentWords.length > RECENT_LIMIT) recentWords.shift();
+      return { cat, trueWord, wrongWord };
+    }
+
+    function startRound() {
+      const picked = pickCategoryAndWords();
+      if (!picked) { alert('Escolhe pelo menos uma categoria.'); return; }
+
+      const players = playerNames().map((name, i) => ({ name, index: i, role: 'Normal', word: picked.trueWord, revealedWord: false, revealedRole: false }));
+      const order = shuffleInPlace(players.map((_, i) => i));
+      const chamIdx = order[0];
+      players[chamIdx].role = 'Camaleão';
+      players[chamIdx].word = null;
+      order.slice(1, 1 + currentSala()).forEach(i => { players[i].role = 'Salamandra'; players[i].word = picked.wrongWord; });
+
+      const showCatToCham = settings.chamCat === 'always';
+      const starter = choice(players.filter(p => p.role !== 'Camaleão'));
+
+      round = { ...picked, showCatToCham, players, idx: 0, starter, active: true };
+      keepAwake(true);
+      showHandoff();
+    }
+
+    function clearSecret() { $('#secretCat').textContent = ''; $('#secretWord').textContent = ''; $('#secretTip').textContent = ''; }
+
+    function showHandoff() {
+      clearSecret();                         // the previous secret is gone before the phone moves on
+      const p = round.players[round.idx];
+      $('#handoffName').textContent = p.name;
+      $('#handoffAvatar').replaceChildren(avatar(p.name, p.index, 'xl'));
+      const dots = $('#handoffDots');
+      dots.replaceChildren(...round.players.map((_, i) => el('span', i < round.idx ? 'done' : i === round.idx ? 'now' : '')));
+      dots.setAttribute('aria-label', `Jogador ${round.idx + 1} de ${round.players.length}`);
+      show('scrHandoff');
+    }
+
+    function setCatPill(node, label, value) {
+      node.replaceChildren(document.createTextNode(label + ' '), el('b', null, value));
+    }
+
+    function showSecret() {
+      const p = round.players[round.idx];
+      if (p.role === 'Camaleão') {
+        setCatPill($('#secretCat'), 'Categoria:', round.showCatToCham ? round.cat.name : 'secreta 🤫');
+        $('#secretWord').textContent = '🦎 És o camaleão!';
+        $('#secretTip').textContent = round.showCatToCham
+          ? 'Ouve as pistas e tenta misturar-te. Não te deixes apanhar.'
+          : 'Nem a categoria sabes. Ouve bem as pistas e tenta misturar-te.';
+      } else {
+        setCatPill($('#secretCat'), 'Categoria:', round.cat.name);
+        $('#secretWord').textContent = p.word;
+        $('#secretTip').textContent = 'Não digas a palavra. Dá uma pista subtil.';
+      }
+      $('#btnHideSecret').textContent = round.idx === round.players.length - 1 ? 'Esconder e começar 🎤' : 'Esconder e passar ➜';
+      show('scrSecret');
+    }
+
+    function hideSecret() {
+      round.idx++;
+      if (round.idx < round.players.length) showHandoff();
+      else showDiscussion();
+    }
+
+    function showDiscussion() {
+      clearSecret();
+      $('#starterName').textContent = round.starter.name;
+      $('#starterAvatar').replaceChildren(avatar(round.starter.name, round.starter.index));
+      setCatPill($('#discussCat'), 'Categoria:', round.showCatToCham ? round.cat.name : 'secreta 🤫');
+      renderDiscussPlayers();
+      resetRevealButton();
+      show('scrDiscuss');
+    }
+
+    const roleClass = (role) => role === 'Camaleão' ? 'cham' : role === 'Salamandra' ? 'sala' : 'norm';
+
+    function secretText(p) {
+      if (p.role !== 'Camaleão') return p.word;
+      return round.showCatToCham ? '🦎 És o camaleão!' : '🦎 És o camaleão! (categoria secreta)';
+    }
+
+    // Per-player toggles: re-check your own word, or reveal one voted player's role.
+    function renderDiscussPlayers() {
+      const list = $('#discussPlayers');
+      list.innerHTML = '';
+      round.players.forEach(p => {
+        const row = el('div', 'prow' + (p.revealedRole ? ' r-' + roleClass(p.role) : ''));
+        const info = el('div', 'info');
+        const top = el('div', 'top');
+        const tag = el('span', 'role-tag ' + roleClass(p.role), p.role);
+        tag.hidden = !p.revealedRole;
+        top.append(el('span', 'pn', p.name), tag);
+        info.append(top, el('div', 'pw' + (p.revealedWord ? '' : ' hid'), p.revealedWord ? secretText(p) : '••••••'));
+
+        const acts = el('div', 'acts');
+        const bWord = el('button', 'btn sm', p.revealedWord ? '🙈 Esconder' : '👁️ Ver palavra');
+        const bRole = el('button', 'btn sm', p.revealedRole ? '🙈 Esconder' : '🎭 Ver papel');
+        bWord.type = bRole.type = 'button';
+        bWord.setAttribute('aria-pressed', String(p.revealedWord));
+        bRole.setAttribute('aria-pressed', String(p.revealedRole));
+        bWord.setAttribute('aria-label', (p.revealedWord ? 'Esconder palavra de ' : 'Ver palavra de ') + p.name);
+        bRole.setAttribute('aria-label', (p.revealedRole ? 'Esconder papel de ' : 'Revelar papel de ') + p.name);
+        bWord.addEventListener('click', () => { p.revealedWord = !p.revealedWord; renderDiscussPlayers(); });
+        bRole.addEventListener('click', () => { p.revealedRole = !p.revealedRole; renderDiscussPlayers(); });
+        acts.append(bWord, bRole);
+
+        row.append(avatar(p.name, p.index), info, acts);
+        list.append(row);
+      });
+    }
+
+    let revealArmed = null;
+    function resetRevealButton() {
+      clearTimeout(revealArmed); revealArmed = null;
+      $('#btnReveal').textContent = 'Revelar tudo';
+    }
+    function onRevealClick() {
+      if (!revealArmed) {
+        $('#btnReveal').textContent = 'Tens a certeza? Toca outra vez';
+        revealArmed = setTimeout(resetRevealButton, 3000);
+        return;
+      }
+      resetRevealButton();
+      showReveal();
+    }
+
+    function showReveal() {
+      round.active = false;
+      keepAwake(false);
+      const cham = round.players.find(p => p.role === 'Camaleão');
+      const salas = round.players.filter(p => p.role === 'Salamandra');
+      $('#revChameleon').textContent = cham.name;
+      $('#revCat').textContent = round.cat.name;
+      $('#revWord').textContent = round.trueWord;
+      $('#revSalaBox').hidden = salas.length === 0;
+      $('#revWordBox').classList.toggle('full-w', salas.length === 0);
+      $('#revSalaWord').textContent = round.wrongWord;
+
+      const list = $('#revPlayers');
+      list.innerHTML = '';
+      round.players.forEach(p => {
+        const row = el('div', 'prow r-' + roleClass(p.role));
+        const info = el('div', 'info');
+        info.append(el('div', 'pn', p.name), el('div', 'pw muted', p.word ?? 'sem palavra'));
+        row.append(avatar(p.name, p.index), info, el('span', 'role-tag ' + roleClass(p.role), p.role));
+        list.append(row);
+      });
+      show('scrReveal');
+    }
+
+    // Two taps to cancel (no browser pop-up): the first tap turns the button red and asks again
+    var abortArmed = null; // var: show() may call resetAbortButtons before this line runs
+    function resetAbortButtons() {
+      clearTimeout(abortArmed); abortArmed = null;
+      ['#btnAbort1', '#btnAbort2'].forEach(s => {
+        const b = $(s);
+        b.textContent = 'Cancelar ronda';
+        b.classList.replace('danger', 'ghost');
+      });
+    }
+    function abortRound(e) {
+      const btn = e.currentTarget;
+      if (!abortArmed) {
+        btn.textContent = 'Cancelar mesmo? Toca outra vez';
+        btn.classList.replace('ghost', 'danger');
+        abortArmed = setTimeout(resetAbortButtons, 3000);
+        return;
+      }
+      resetAbortButtons();
+      round = null;
+      keepAwake(false);
+      show('scrSetup');
     }
 
     // ------------------------------
-    // Init & Events
+    // Events
     // ------------------------------
-    $('#btnDeal').addEventListener('click', dealRound);
+    $('#btnPMinus').addEventListener('click', () => { settings.numPlayers = Math.max(MIN_PLAYERS, settings.numPlayers - 1); saveSettings(); renderPlayersCard(); renderRolesCard(); });
+    $('#btnPPlus').addEventListener('click', () => { settings.numPlayers = Math.min(MAX_PLAYERS, settings.numPlayers + 1); saveSettings(); renderPlayersCard(); renderRolesCard(); });
+    $('#btnSMinus').addEventListener('click', () => { settings.salaManual = Math.max(0, currentSala() - 1); settings.salaAuto = false; saveSettings(); renderRolesCard(); });
+    $('#btnSPlus').addEventListener('click', () => { settings.salaManual = Math.min(maxSala(settings.numPlayers), currentSala() + 1); settings.salaAuto = false; saveSettings(); renderRolesCard(); });
+    $('#btnSAuto').addEventListener('click', () => { settings.salaAuto = !settings.salaAuto; if (!settings.salaAuto) settings.salaManual = recommendedSala(settings.numPlayers); saveSettings(); renderRolesCard(); });
+    document.querySelectorAll('input[name="chamCat"]').forEach(r => r.addEventListener('change', () => { if (r.checked) { settings.chamCat = r.value; saveSettings(); renderRolesCard(); } }));
 
-    // plus/minus events
-    $('#btnPMinus').addEventListener('click', ()=>{ currentPlayers = Math.max(2, currentPlayers-1); clampCounts(); updateNameInputs(); });
-    $('#btnPPlus').addEventListener('click', ()=>{ currentPlayers = Math.min(16, currentPlayers+1); clampCounts(); updateNameInputs(); });
-    $('#btnSMinus').addEventListener('click', ()=>{ currentSalamanders = Math.max(0, currentSalamanders-1); clampCounts(); });
-    $('#btnSPlus').addEventListener('click', ()=>{ currentSalamanders = Math.min(currentPlayers-1, currentSalamanders+1); clampCounts(); });
+    $('#btnDefCats').addEventListener('click', () => { selectedCats = new Set(CATS.filter(c => c.enabled && c.isDefault).map(c => c.name)); afterCatChange(); });
+    $('#btnAllCats').addEventListener('click', () => { selectedCats = new Set(CATS.filter(c => c.enabled).map(c => c.name)); afterCatChange(); });
+    $('#btnNoCats').addEventListener('click', () => { selectedCats.clear(); afterCatChange(); });
 
-    $('#btnAllCats').addEventListener('click', selectAllCats);
-    $('#btnNoCats').addEventListener('click', clearAllCats);
+    $('#btnStart').addEventListener('click', startRound);
+    $('#btnShowSecret').addEventListener('click', showSecret);
+    $('#btnHideSecret').addEventListener('click', hideSecret);
+    $('#btnReveal').addEventListener('click', onRevealClick);
+    $('#btnNextRound').addEventListener('click', startRound);
+    $('#btnToSetup').addEventListener('click', () => { renderSetup(); show('scrSetup'); });
+    $('#btnAbort1').addEventListener('click', abortRound);
+    $('#btnAbort2').addEventListener('click', abortRound);
 
-    // start
-    (async function start(){
+    // ------------------------------
+    // Start
+    // ------------------------------
+    (async function start() {
       await loadCategories();
-      loadSelectedCats();
-      clampCounts();
-      updateNameInputs();
-      renderCategorySelector();
+      loadSettings();
+      saveSettings();
+      renderSetup();
+      show('scrSetup');
     })();
   </script>
 </body>
