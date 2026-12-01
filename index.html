@@ -279,6 +279,13 @@
           <input type="radio" name="chamCat" id="cc_never" value="never"><label for="cc_never">😈 Mais difícil</label>
         </div>
         <div id="chamCatHint" class="hint"></div>
+
+        <span class="field-label">Ronda especial 🎲</span>
+        <div class="seg" role="radiogroup" aria-label="Ronda especial">
+          <input type="radio" name="special" id="sp_off" value="off"><label for="sp_off">Desligada</label>
+          <input type="radio" name="special" id="sp_on" value="on"><label for="sp_on">🦎🦎 Surpresa</label>
+        </div>
+        <div id="specialHint" class="hint"></div>
       </div>
 
       <div class="card">
@@ -302,6 +309,7 @@
           <li>O <strong>camaleão</strong> não recebe palavra. As <strong>salamandras</strong> recebem uma palavra diferente da mesma categoria, e não sabem que são salamandras.</li>
           <li>À vez, cada um diz uma pista curta sobre a sua palavra, sem a revelar.</li>
           <li>Discutam e votem em quem acham que é o camaleão. Revelem o papel de quem foi votado.</li>
+          <li>Com a <strong>ronda especial</strong> ligada, de vez em quando todos são o camaleão, e ninguém sabe até ao fim.</li>
         </ol>
       </details>
 
@@ -359,8 +367,8 @@
     <!-- ============ REVEAL ============ -->
     <section id="scrReveal" class="screen stack" hidden>
       <div class="reveal-hero">
-        <div class="k">O camaleão era</div>
-        <div class="lizard" aria-hidden="true">🦎</div>
+        <div class="k" id="revKicker">O camaleão era</div>
+        <div class="lizard" id="revLizard" aria-hidden="true">🦎</div>
         <div class="nm" id="revChameleon"></div>
       </div>
       <div class="words">
@@ -388,6 +396,7 @@
     const AVATAR_COLORS = ['#4a9dff', '#ff8a3d', '#a66bff', '#ff5a8a', '#1fb6a6', '#e0b100', '#ff5a5f', '#5cc93f', '#3f6bff', '#d86bd0', '#00a2d6', '#c97a2b'];
     const STORAGE_KEY = 'chameleon.v2';
     const RECENT_LIMIT = 30;                 // avoid repeating a recently used word
+    const SPECIAL_ODDS = 10;                 // surprise round (everyone is the chameleon): about 1 in this many rounds
 
     const recommendedSala = (n) => Math.max(0, Math.floor((n - 2) / 3));
     const maxSala = (n) => Math.max(0, Math.floor((n - 2) / 2));
@@ -458,6 +467,7 @@
       salaAuto: true,
       salaManual: 1,
       chamCat: 'always',                     // 'always' (easier: sees the category) | 'never' (harder)
+      special: 'on',                         // 'on' | 'off': surprise rounds where everyone is the chameleon
       selected: null,                        // array of category names, null = defaults
       known: [],                             // categories seen before, so new default ones get auto-selected
     };
@@ -475,6 +485,7 @@
       settings.numPlayers = Math.max(MIN_PLAYERS, Math.min(MAX_PLAYERS, Number(settings.numPlayers) || 5));
       if (!Array.isArray(settings.names)) settings.names = [];
       if (settings.chamCat !== 'never') settings.chamCat = 'always'; // also migrates the old 'big' option
+      if (settings.special !== 'off') settings.special = 'on';
 
       const valid = CATS.filter(c => c.enabled);
       if (Array.isArray(settings.selected)) {
@@ -555,6 +566,11 @@
         always: 'O camaleão vê a categoria, só não sabe a palavra.',
         never: 'O camaleão não vê a categoria. Tem de a adivinhar pelas pistas.',
       }[settings.chamCat];
+
+      document.querySelectorAll('input[name="special"]').forEach(r => { r.checked = r.value === settings.special; });
+      $('#specialHint').textContent = settings.special === 'on'
+        ? `De vez em quando (cerca de 1 em ${SPECIAL_ODDS} rondas), todos são o camaleão. Ninguém sabe até ao fim.`
+        : 'Há sempre exatamente um camaleão.';
       renderPlaySummary();
     }
 
@@ -650,6 +666,14 @@
     let round = null;                        // { cat, trueWord, wrongWord, showCatToCham, players: [{name, role, word, ...}], idx, starter, active }
     let lastCategory = null;
     const recentWords = [];
+    let roundsPlayed = 0;
+    let lastWasSpecial = false;
+
+    // Surprise round: never the first round of a session and never two in a row.
+    function rollSpecial() {
+      if (settings.special !== 'on' || roundsPlayed === 0 || lastWasSpecial) return false;
+      return rand(SPECIAL_ODDS) === 0;
+    }
 
     function playerNames() {
       return Array.from({ length: settings.numPlayers }, (_, i) => (settings.names[i] || '').trim() || `Jogador ${i + 1}`);
@@ -670,21 +694,28 @@
       return { cat, trueWord, wrongWord };
     }
 
-    function startRound() {
+    function startRound(forceSpecial) {
       const picked = pickCategoryAndWords();
       if (!picked) { alert('Escolhe pelo menos uma categoria.'); return; }
 
+      const special = forceSpecial === true || rollSpecial();   // (click events pass an Event, not true)
       const players = playerNames().map((name, i) => ({ name, index: i, role: 'Normal', word: picked.trueWord, revealedWord: false, revealedRole: false }));
-      const order = shuffleInPlace(players.map((_, i) => i));
-      const chamIdx = order[0];
-      players[chamIdx].role = 'Camaleão';
-      players[chamIdx].word = null;
-      order.slice(1, 1 + currentSala()).forEach(i => { players[i].role = 'Salamandra'; players[i].word = picked.wrongWord; });
+      if (special) {
+        players.forEach(p => { p.role = 'Camaleão'; p.word = null; });
+      } else {
+        const order = shuffleInPlace(players.map((_, i) => i));
+        const chamIdx = order[0];
+        players[chamIdx].role = 'Camaleão';
+        players[chamIdx].word = null;
+        order.slice(1, 1 + currentSala()).forEach(i => { players[i].role = 'Salamandra'; players[i].word = picked.wrongWord; });
+      }
 
       const showCatToCham = settings.chamCat === 'always';
-      const starter = choice(players.filter(p => p.role !== 'Camaleão'));
+      const starter = choice(special ? players : players.filter(p => p.role !== 'Camaleão'));
 
-      round = { ...picked, showCatToCham, players, idx: 0, starter, active: true };
+      roundsPlayed++;
+      lastWasSpecial = special;
+      round = { ...picked, special, showCatToCham, players, idx: 0, starter, active: true };
       keepAwake(true);
       showHandoff();
     }
@@ -796,9 +827,12 @@
       keepAwake(false);
       const cham = round.players.find(p => p.role === 'Camaleão');
       const salas = round.players.filter(p => p.role === 'Salamandra');
-      $('#revChameleon').textContent = cham.name;
+      $('#revKicker').textContent = round.special ? 'Ronda especial! 🎉' : 'O camaleão era';
+      $('#revLizard').textContent = round.special ? '🦎🦎🦎' : '🦎';
+      $('#revChameleon').textContent = round.special ? 'Eram todos camaleões!' : cham.name;
       $('#revCat').textContent = round.cat.name;
       $('#revWord').textContent = round.trueWord;
+      $('#revWordBox').hidden = round.special;            // nobody had a word
       $('#revSalaBox').hidden = salas.length === 0;
       $('#revWordBox').classList.toggle('full-w', salas.length === 0);
       $('#revSalaWord').textContent = round.wrongWord;
@@ -848,6 +882,7 @@
     $('#btnSPlus').addEventListener('click', () => { settings.salaManual = Math.min(maxSala(settings.numPlayers), currentSala() + 1); settings.salaAuto = false; saveSettings(); renderRolesCard(); });
     $('#btnSAuto').addEventListener('click', () => { settings.salaAuto = !settings.salaAuto; if (!settings.salaAuto) settings.salaManual = recommendedSala(settings.numPlayers); saveSettings(); renderRolesCard(); });
     document.querySelectorAll('input[name="chamCat"]').forEach(r => r.addEventListener('change', () => { if (r.checked) { settings.chamCat = r.value; saveSettings(); renderRolesCard(); } }));
+    document.querySelectorAll('input[name="special"]').forEach(r => r.addEventListener('change', () => { if (r.checked) { settings.special = r.value; saveSettings(); renderRolesCard(); } }));
 
     $('#btnDefCats').addEventListener('click', () => { selectedCats = new Set(CATS.filter(c => c.enabled && c.isDefault).map(c => c.name)); afterCatChange(); });
     $('#btnAllCats').addEventListener('click', () => { selectedCats = new Set(CATS.filter(c => c.enabled).map(c => c.name)); afterCatChange(); });
