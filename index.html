@@ -161,6 +161,20 @@
     details.rules-card[open] > summary::after { transform: rotate(180deg); }
     .rules { font-size: 15px; line-height: 1.55; margin: 12px 0 0; padding-left: 20px; }
     .rules li + li { margin-top: 6px; }
+    .rules-h { font-family: var(--display); font-weight: 600; font-size: 16px; margin: 16px 0 0; }
+    .rules-p { font-size: 15px; line-height: 1.55; margin: 6px 0 0; }
+    .rules.outcomes { list-style: none; padding-left: 0; }
+    .rules.outcomes .role-tag { display: inline-block; margin-right: 4px; vertical-align: 1px; }
+    .vote-steps { text-align: left; font-size: 14px; line-height: 1.45; margin: 12px 0 0; padding-left: 20px; color: var(--ink); }
+    .vote-steps li + li { margin-top: 4px; }
+    .verdict { flex-basis: 100%; font-weight: 800; font-size: 14px; line-height: 1.35; background: var(--card-2); border-radius: 12px; padding: 8px 12px; }
+    .prow:has(> .verdict) { flex-wrap: wrap; }
+    .verdict.cham { color: var(--green-d); }
+    .verdict.sala { color: var(--orange-d); }
+    .verdict.norm { color: #2a6fc4; }
+    .points-card h2 { margin: 0 0 8px; font-size: 18px; }
+    .points-card ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14px; line-height: 1.4; }
+    .points-card .goal { margin: 10px 0 0; font-size: 13px; color: var(--ink-muted); }
 
     .playbar { position: sticky; bottom: 0; margin: 0 -16px calc(-28px - env(safe-area-inset-bottom)); padding: 26px 16px calc(14px + env(safe-area-inset-bottom)); background: linear-gradient(to bottom, rgba(8,37,25,0) 0, var(--bg-deep) 22px); z-index: 5; }
     .playbar .summary { text-align: center; color: var(--on-bg-muted); font-weight: 700; font-size: 13px; margin-bottom: 8px; }
@@ -304,13 +318,31 @@
 
       <details class="card rules-card">
         <summary>📖 Como se joga</summary>
+        <h3 class="rules-h">Uma ronda</h3>
         <ol class="rules">
           <li>Passem o telemóvel à vez. Cada pessoa vê a sua palavra em segredo.</li>
           <li>O <strong>camaleão</strong> não recebe palavra. As <strong>salamandras</strong> recebem uma palavra diferente da mesma categoria, e não sabem que são salamandras.</li>
-          <li>À vez, cada um diz uma pista curta sobre a sua palavra, sem a revelar.</li>
-          <li>Discutam e votem em quem acham que é o camaleão. Revelem o papel de quem foi votado.</li>
-          <li>Com a <strong>ronda especial</strong> ligada, de vez em quando todos são o camaleão, e ninguém sabe até ao fim.</li>
+          <li>A partir de quem começa, cada um diz <strong>uma pista curta</strong> sobre a sua palavra, sem a revelar.</li>
+          <li>Discutam. Depois, à contagem de 3, <strong>todos apontam</strong> para quem acham que é o camaleão. Quem tiver mais votos é revelado com <strong>🎭 Ver papel</strong>. Empate: votem só entre os empatados; se empatar outra vez, o camaleão escapa.</li>
         </ol>
+
+        <h3 class="rules-h">Quem foi votado era…</h3>
+        <ul class="rules outcomes">
+          <li><span class="role-tag cham">Camaleão</span> Apanhado! Tem <strong>uma tentativa</strong> para dizer a palavra em voz alta.</li>
+          <li><span class="role-tag sala">Salamandra</span> Não é o camaleão, mas foi um engano justo: <strong>votam outra vez</strong> (só uma vez por ronda).</li>
+          <li><span class="role-tag norm">Normal</span> Inocente! <strong>O camaleão escapa.</strong></li>
+        </ul>
+
+        <h3 class="rules-h">Pontos</h3>
+        <ul class="rules outcomes">
+          <li>🦎 Camaleão escapa: <strong>camaleão +2</strong>.</li>
+          <li>🦎 Apanhado, mas acerta a palavra: <strong>camaleão +1</strong>.</li>
+          <li>🎯 Apanhado e falha a palavra: <strong>todos os outros +1</strong> (salamandras incluídas, jogam do lado do grupo).</li>
+          <li>🎉 Ronda especial (todos camaleões): ninguém ganha pontos, é só para rir.</li>
+        </ul>
+
+        <h3 class="rules-h">Até quando?</h3>
+        <p class="rules-p">Joguem várias rondas. Ganha quem chegar primeiro a <strong>5 pontos</strong>. Para um jogo curto, joguem até 3.</p>
       </details>
 
       <div class="playbar">
@@ -352,7 +384,11 @@
       </div>
       <div class="card" style="text-align:center">
         <div class="cat-pill" id="discussCat"></div>
-        <p class="small" style="margin:12px 0 0; font-size:14px">Cada um dá uma pista, à vez, a partir de quem começa. Depois discutam e votem em voz alta.</p>
+        <ol class="vote-steps">
+          <li>Uma pista cada, à vez, a partir de quem começa.</li>
+          <li>Discutam e, à contagem de 3, <strong>todos apontam</strong> para um suspeito.</li>
+          <li>Carreguem em <strong>🎭 Ver papel</strong> de quem teve mais votos.</li>
+        </ol>
       </div>
 
       <div class="section-title">Jogadores</div>
@@ -378,6 +414,11 @@
       </div>
       <div class="section-title">Jogadores</div>
       <div id="revPlayers" class="plist"></div>
+      <div class="card points-card">
+        <h2>🏆 Pontos desta ronda</h2>
+        <ul id="revPoints"></ul>
+        <p class="goal">Ganha quem chegar primeiro a 5 pontos.</p>
+      </div>
       <div style="height:4px"></div>
       <button id="btnNextRound" class="btn big primary" type="button">Nova ronda 🔄</button>
       <button id="btnToSetup" class="btn ghost" type="button">⚙️ Definições</button>
@@ -777,6 +818,13 @@
       return round.showCatToCham ? '🦎 És o camaleão!' : '🦎 És o camaleão! (categoria secreta)';
     }
 
+    // What the table does after revealing the voted player's role.
+    const VERDICT = {
+      cham: 'Apanhado! Tem uma tentativa para dizer a palavra.',
+      sala: 'Era salamandra! Votem outra vez (só uma vez por ronda).',
+      norm: 'Inocente! O camaleão escapa.',
+    };
+
     // Per-player toggles: re-check your own word, or reveal one voted player's role.
     function renderDiscussPlayers() {
       const list = $('#discussPlayers');
@@ -803,6 +851,7 @@
         acts.append(bWord, bRole);
 
         row.append(avatar(p.name, p.index), info, acts);
+        if (p.revealedRole) row.append(el('div', 'verdict ' + roleClass(p.role), VERDICT[roleClass(p.role)]));
         list.append(row);
       });
     }
@@ -846,6 +895,15 @@
         row.append(avatar(p.name, p.index), info, el('span', 'role-tag ' + roleClass(p.role), p.role));
         list.append(row);
       });
+
+      const pts = round.special
+        ? ['🎉 Ronda especial: ninguém ganha pontos, é só para rir.']
+        : [
+            `🦎 Escapou: ${cham.name} +2`,
+            `🦎 Apanhado, mas acertou a palavra: ${cham.name} +1`,
+            `🎯 Apanhado e falhou a palavra: todos os outros +1`,
+          ];
+      $('#revPoints').replaceChildren(...pts.map(t => el('li', null, t)));
       show('scrReveal');
     }
 
