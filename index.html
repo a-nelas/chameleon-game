@@ -172,9 +172,6 @@
     .verdict.cham { color: var(--green-d); }
     .verdict.sala { color: var(--orange-d); }
     .verdict.norm { color: #2a6fc4; }
-    .points-card h2 { margin: 0 0 8px; font-size: 18px; }
-    .points-card ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14px; line-height: 1.4; }
-    .points-card .goal { margin: 10px 0 0; font-size: 13px; color: var(--ink-muted); }
 
     .playbar { position: sticky; bottom: 0; margin: 0 -16px calc(-28px - env(safe-area-inset-bottom)); padding: 26px 16px calc(14px + env(safe-area-inset-bottom)); background: linear-gradient(to bottom, rgba(8,37,25,0) 0, var(--bg-deep) 22px); z-index: 5; }
     .playbar .summary { text-align: center; color: var(--on-bg-muted); font-weight: 700; font-size: 13px; margin-bottom: 8px; }
@@ -414,11 +411,6 @@
       </div>
       <div class="section-title">Jogadores</div>
       <div id="revPlayers" class="plist"></div>
-      <div class="card points-card">
-        <h2>🏆 Pontos desta ronda</h2>
-        <ul id="revPoints"></ul>
-        <p class="goal">Ganha quem chegar primeiro a 5 pontos.</p>
-      </div>
       <div style="height:4px"></div>
       <button id="btnNextRound" class="btn big primary" type="button">Nova ronda 🔄</button>
       <button id="btnToSetup" class="btn ghost" type="button">⚙️ Definições</button>
@@ -437,7 +429,7 @@
     const AVATAR_COLORS = ['#4a9dff', '#ff8a3d', '#a66bff', '#ff5a8a', '#1fb6a6', '#e0b100', '#ff5a5f', '#5cc93f', '#3f6bff', '#d86bd0', '#00a2d6', '#c97a2b'];
     const STORAGE_KEY = 'chameleon.v2';
     const RECENT_LIMIT = 30;                 // avoid repeating a recently used word
-    const SPECIAL_ODDS = 10;                 // surprise round (everyone is the chameleon): about 1 in this many rounds
+    const SPECIAL_ODDS = 20;                 // surprise round (everyone is the chameleon): about 1 in this many rounds (5%)
 
     const recommendedSala = (n) => Math.max(0, Math.floor((n - 2) / 3));
     const maxSala = (n) => Math.max(0, Math.floor((n - 2) / 2));
@@ -896,14 +888,6 @@
         list.append(row);
       });
 
-      const pts = round.special
-        ? ['🎉 Ronda especial: ninguém ganha pontos, é só para rir.']
-        : [
-            `🦎 Escapou: ${cham.name} +2`,
-            `🦎 Apanhado, mas acertou a palavra: ${cham.name} +1`,
-            `🎯 Apanhado e falhou a palavra: todos os outros +1`,
-          ];
-      $('#revPoints').replaceChildren(...pts.map(t => el('li', null, t)));
       show('scrReveal');
     }
 
